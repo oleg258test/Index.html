@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Belov Temperament Test (80)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --panel: #ffffff;
+      --panel-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --yes: #16a34a;
+      --yes-hover: #15803d;
+      --no: #dc2626;
+      --no-hover: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .lang-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    h2 { margin: 0 0 12px; font-size: 18px; }
+    .sub { color: var(--muted); font-size: 14px; }
+    .progress-wrap {
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 10px;
+      margin: 14px 0 6px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      background: var(--primary);
+      height: 100%;
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    button, .btn-link {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    button:hover, .btn-link:hover { filter: brightness(0.97); }
+    button.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-yes {
+      background: var(--yes);
+      border-color: var(--yes);
+      color: #fff;
+      min-width: 120px;
+      padding: 13px 22px;
+      font-size: 17px;
+    }
+    .btn-yes:hover { background: var(--yes-hover); }
+    .btn-no {
+      background: var(--no);
+      border-color: var(--no);
+      color: #fff;
+      min-width: 120px;
+      padding: 13px 22px;
+      font-size: 17px;
+    }
+    .btn-no:hover { background: var(--no-hover); }
+    .btn-wa {
+      background: var(--yes);
+      border-color: var(--yes);
+      color: #fff;
+    }
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .q-text {
+      font-size: 21px;
+      font-weight: 700;
+      margin-bottom: 18px;
+      min-height: 54px;
+    }
+    .answer-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .name-row { margin-bottom: 12px; }
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat-title { font-size: 14px; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 26px; font-weight: 800; margin-top: 4px; color: var(--text); }
+    .stat-raw { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .q-list { display: flex; flex-direction: column; gap: 8px; }
+    .q-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .q-item-text { font-size: 15px; flex: 1; }
+    .mini-btns { display: flex; gap: 6px; flex-shrink: 0; }
+    .mini-btn { padding: 6px 12px; font-size: 13px; min-width: 54px; }
+    .picked-yes { border-color: var(--yes); background: #f0fdf4; }
+    .picked-no { border-color: var(--no); background: #fef2f2; }
+    .status-note {
+      font-size: 13px;
+      color: var(--yes-hover);
+      font-weight: 600;
+      margin-top: 8px;
+      min-height: 20px;
+    }
+    @media (max-width: 600px) {
+      .q-item { flex-direction: column; align-items: flex-start; }
+      .answer-row .btn-yes, .answer-row .btn-no { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="card">
+      <div class="lang-bar" id="langBar">
+        <button data-lang="he" class="active">עברית</button>
+        <button data-lang="ru">Русский</button>
+        <button data-lang="en">English</button>
+        <button data-lang="fr">Français</button>
+      </div>
+      <h1 id="uiTitle"></h1>
+      <div class="sub" id="uiSubtitle"></div>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="sub" id="progressText"></div>
+      <div class="toolbar" id="batchBar">
+        <button data-batch="1" class="active" id="b1"></button>
+        <button data-batch="2" id="b2"></button>
+        <button data-batch="3" id="b3"></button>
+        <button data-batch="4" id="b4"></button>
+        <button data-batch="all" id="bAll"></button>
+      </div>
+    </header>
+
+    <section class="card" id="activeCard">
+      <div class="q-meta">
+        <span id="qCounter"></span>
+        <span id="qBatchTag"></span>
+      </div>
+      <div class="q-text" id="qText"></div>
+      <div class="answer-row">
+        <button class="btn-yes" id="btnYes"></button>
+        <button class="btn-no" id="btnNo"></button>
+        <button id="btnPrev"></button>
+        <button id="btnNext"></button>
+      </div>
+    </section>
+
+    <section class="card" id="resultsCard">
+      <h2 id="uiResultsTitle"></h2>
+      <div class="name-row">
+        <input type="text" id="participantName" />
+      </div>
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="toolbar">
+        <button class="active" id="copyResultsBtn"></button>
+        <a class="btn-link btn-wa" id="whatsappBtn" href="#" target="_blank" rel="noopener"></a>
+        <button id="resetBtn"></button>
+      </div>
+      <div class="status-note" id="statusNote"></div>
+    </section>
+
+    <section class="card">
+      <h2 id="uiListTitle"></h2>
+      <div class="q-list" id="questionList"></div>
+    </section>
+  </div>
+
+  <script>
+    const UI = {
+      he: {
+        dir: "rtl",
+        title: "מבחן טמפרמנט של בלוב",
+        subtitle: "80 היגדים קצרים (כן / לא) המחולקים ל-4 חלקים. בסיום תקבלו את אחוזי הטמפרמנטים לשליחה.",
+        answered: (a, t, p) => `נענו: ${a} מתוך ${t} (${p}%)`,
+        batches: ["חלק 1 (1–20)", "חלק 2 (21–40)", "חלק 3 (41–60)", "חלק 4 (61–80)", "כל ה-80"],
+        batchTag: (b) => (b === "all" ? "כל ה-80" : `חלק ${b}`),
+        qPrefix: "אתה / את: ",
+        counter: (i, t, ans) => `שאלה ${i} מתוך ${t}${ans === true ? " · נבחר: כן" : ans === false ? " · נבחר: לא" : ""}`,
+        yes: "כן", no: "לא", prev: "הקודם", next: "הבא",
+        resultsTitle: "תוצאות הטמפרמנט",
+        namePlaceholder: "שם מלא (לא חובה, יופיע בהודעה לשליחה)",
+        copyBtn: "העתק תוצאות לשליחה",
+        waBtn: "שלח ב-WhatsApp",
+        resetBtn: "אפס תשובות",
+        listTitle: "רשימת השאלות בחלק הנוכחי",
+        copied: "התוצאות הועתקו בהצלחה! אפשר להדביק ולשלוח.",
+        copyFail: "השתמשו בכפתור WhatsApp כדי לשלוח את התוצאות.",
+        resetDone: "התשובות אופסו.",
+        rawOf: (c) => `${c} מתוך 20`,
+        types: { chol: "כולריק", sang: "סנגוויני", phleg: "פלגמטי", mel: "מלנכולי" },
+        shareHeader: (name) => (name ? `תוצאות מבחן טמפרמנט - ${name}:` : "תוצאות מבחן טמפרמנט (בלוב):"),
+        shareAnswered: (a) => `סה״כ נענו: ${a}/80`
+      },
+      ru: {
+        dir: "ltr",
+        title: "Тест темперамента Белова",
+        subtitle: "80 коротких утверждений (Да / Нет), разделённых на 4 части. В конце вы получите проценты темпераментов для отправки.",
+        answered: (a, t, p) => `Отвечено: ${a} из ${t} (${p}%)`,
+        batches: ["Часть 1 (1–20)", "Часть 2 (21–40)", "Часть 3 (41–60)", "Часть 4 (61–80)", "Все 80"],
+        batchTag: (b) => (b === "all" ? "Все 80" : `Часть ${b}`),
+        qPrefix: "Вы: ",
+        counter: (i, t, ans) => `Вопрос ${i} из ${t}${ans === true ? " · Выбрано: Да" : ans === false ? " · Выбрано: Нет" : ""}`,
+        yes: "Да", no: "Нет", prev: "Назад", next: "Далее",
+        resultsTitle: "Результаты темперамента",
+        namePlaceholder: "Имя (необязательно, появится в сообщении)",
+        copyBtn: "Скопировать результаты",
+        waBtn: "Отправить в WhatsApp",
+        resetBtn: "Сбросить ответы",
+        listTitle: "Вопросы текущей части",
+        copied: "Результаты скопированы! Можно вставить и отправить.",
+        copyFail: "Используйте кнопку WhatsApp для отправки результатов.",
+        resetDone: "Ответы сброшены.",
+        rawOf: (c) => `${c} из 20`,
+        types: { chol: "Холерик", sang: "Сангвиник", phleg: "Флегматик", mel: "Меланхолик" },
+        shareHeader: (name) => (name ? `Результаты теста темперамента - ${name}:` : "Результаты теста темперамента (Белов):"),
+        shareAnswered: (a) => `Всего отвечено: ${a}/80`
+      },
+      en: {
+        dir: "ltr",
+        title: "Belov Temperament Test",
+        subtitle: "80 short statements (Yes / No) divided into 4 parts. At the end you'll get temperament percentages to share.",
+        answered: (a, t, p) => `Answered: ${a} of ${t} (${p}%)`,
+        batches: ["Part 1 (1–20)", "Part 2 (21–40)", "Part 3 (41–60)", "Part 4 (61–80)", "All 80"],
+        batchTag: (b) => (b === "all" ? "All 80" : `Part ${b}`),
+        qPrefix: "You are / tend to: ",
+        counter: (i, t, ans) => `Question ${i} of ${t}${ans === true ? " · Selected: Yes" : ans === false ? " · Selected: No" : ""}`,
+        yes: "Yes", no: "No", prev: "Back", next: "Next",
+        resultsTitle: "Temperament Results",
+        namePlaceholder: "Full name (optional, shown in message)",
+        copyBtn: "Copy results",
+        waBtn: "Send via WhatsApp",
+        resetBtn: "Reset answers",
+        listTitle: "Questions in this part",
+        copied: "Results copied! You can paste and send them.",
+        copyFail: "Please use the WhatsApp button to send results.",
+        resetDone: "Answers have been reset.",
+        rawOf: (c) => `${c} of 20`,
+        types: { chol: "Choleric", sang: "Sanguine", phleg: "Phlegmatic", mel: "Melancholic" },
+        shareHeader: (name) => (name ? `Temperament test results - ${name}:` : "Temperament test results (Belov):"),
+        shareAnswered: (a) => `Total answered: ${a}/80`
+      },
+      fr: {
+        dir: "ltr",
+        title: "Test de tempérament de Belov",
+        subtitle: "80 courtes affirmations (Oui / Non) réparties en 4 parties. À la fin, vous obtenez les pourcentages à partager.",
+        answered: (a, t, p) => `Répondu : ${a} sur ${t} (${p}%)`,
+        batches: ["Partie 1 (1–20)", "Partie 2 (21–40)", "Partie 3 (41–60)", "Partie 4 (61–80)", "Les 80"],
+        batchTag: (b) => (b === "all" ? "Les 80" : `Partie ${b}`),
+        qPrefix: "Vous êtes / avez tendance à : ",
+        counter: (i, t, ans) => `Question ${i} sur ${t}${ans === true ? " · Choix : Oui" : ans === false ? " · Choix : Non" : ""}`,
+        yes: "Oui", no: "Non", prev: "Précédent", next: "Suivant",
+        resultsTitle: "Résultats du tempérament",
+        namePlaceholder: "Nom (facultatif, affiché dans le message)",
+        copyBtn: "Copier les résultats",
+        waBtn: "Envoyer par WhatsApp",
+        resetBtn: "Réinitialiser",
+        listTitle: "Questions de cette partie",
+        copied: "Résultats copiés ! Vous pouvez les coller et les envoyer.",
+        copyFail: "Utilisez le bouton WhatsApp pour envoyer les résultats.",
+        resetDone: "Les réponses ont été réinitialisées.",
+        rawOf: (c) => `${c} sur 20`,
+        types: { chol: "Colérique", sang: "Sanguin", phleg: "Flegmatique", mel: "Mélancolique" },
+        shareHeader: (name) => (name ? `Résultats du test de tempérament - ${name} :` : "Résultats du test de tempérament (Belov) :"),
+        shareAnswered: (a) => `Total répondu : ${a}/80`
+      }
+    };
+
+    const ITEMS = [
+      // Choleric (20)
+      { t: "chol", he: "חסר מנוחה, תזזיתי", ru: "неусидчивы, суетливы", en: "restless, fidgety", fr: "agité(e), remuant(e)" },
+      { t: "chol", he: "חם מזג, מתפרץ בקלות", ru: "невыдержанны, вспыльчивы", en: "hot-tempered, quick to flare up", fr: "impulsif(ve), emporté(e)" },
+      { t: "chol", he: "חסר סבלנות", ru: "нетерпеливы", en: "impatient", fr: "impatient(e)" },
+      { t: "chol", he: "חד וישיר ביחסים עם אנשים", ru: "резки и прямолинейны в отношениях с людьми", en: "blunt and direct with people", fr: "direct(e) et parfois brusque avec les autres" },
+      { t: "chol", he: "החלטי ובעל יוזמה", ru: "решительны и инициативны", en: "decisive and proactive", fr: "décidé(e) et plein(e) d'initiative" },
+      { t: "chol", he: "עקשן בהשגת המטרה שהצבת לעצמך", ru: "настойчивы в достижении поставленной цели", en: "persistent in reaching your goals", fr: "persévérant(e) pour atteindre vos objectifs" },
+      { t: "chol", he: "עקשן", ru: "упрямы", en: "stubborn", fr: "têtu(e)" },
+      { t: "chol", he: "שנון ומהיר מחשבה בוויכוח", ru: "находчивы в споре", en: "quick-witted in an argument", fr: "vif(ve) et réactif(ve) dans un débat" },
+      { t: "chol", he: "נוטה לקחת סיכונים", ru: "склонны к риску", en: "inclined to take risks", fr: "enclin(e) à prendre des risques" },
+      { t: "chol", he: "מסוגל לפעול ולקבל החלטות במהירות", ru: "способны быстро действовать и принимать решения", en: "able to act and decide quickly", fr: "capable d'agir et de décider rapidement" },
+      { t: "chol", he: "לא מאוזן ונוטה להתלהט", ru: "неуравновешенны и склонны к горячности", en: "volatile and easily heated", fr: "peu posé(e) et vite enflammé(e)" },
+      { t: "chol", he: "תוקפני", ru: "агрессивны", en: "aggressive", fr: "agressif(ve)" },
+      { t: "chol", he: "לא סבלני כלפי חסרונות", ru: "нетерпимы к недостаткам", en: "intolerant of flaws", fr: "intolérant(e) face aux défauts" },
+      { t: "chol", he: "לא שומר טינה ולא נפגע בקלות", ru: "незлопамятны и необидчивы", en: "not grudge-holding or easily offended", fr: "sans rancune et peu susceptible" },
+      { t: "chol", he: "שואף בהתמדה לחדש", ru: "неустанно стремитесь к новому", en: "constantly striving for something new", fr: "constamment en quête de nouveauté" },
+      { t: "chol", he: "עובד בפרצים", ru: "работаете рывками", en: "work in bursts", fr: "travailler par à-coups" },
+      { t: "chol", he: "בעל תנועות חדות ואימפולסיביות", ru: "обладаете резкими, порывистыми движениями", en: "have sharp, impulsive movements", fr: "avoir des gestes vifs et brusques" },
+      { t: "chol", he: "בעל דיבור מהיר, נלהב ועם אינטונציות משתנות", ru: "обладаете быстрой, страстной, со сбивчивыми интонациями речью", en: "speak fast and passionately with shifting tone", fr: "parler vite et avec passion" },
+      { t: "chol", he: "בעל הבעות פנים ומחוות ידיים בולטות", ru: "обладаете выразительной мимикой и жестикуляцией", en: "have expressive facial expressions and gestures", fr: "avoir des mimiques et gestes expressifs" },
+      { t: "chol", he: "נוטה לשינויים חדים במצב הרוח", ru: "склонны к резким сменам настроения", en: "prone to sudden mood swings", fr: "sujet(te) aux sautes d'humeur" },
+
+      // Sanguine (20)
+      { t: "sang", he: "עליז ומלא שמחת חיים", ru: "веселы и жизнерадостны", en: "cheerful and full of life", fr: "gai(e) et plein(e) de vie" },
+      { t: "sang", he: "אנרגטי ומעשי", ru: "энергичны и деловиты", en: "energetic and businesslike", fr: "énergique et actif(ve)" },
+      { t: "sang", he: "לעיתים קרובות לא מסיים את מה שהתחלת", ru: "часто не доводите начатое дело до конца", en: "often leave started tasks unfinished", fr: "laisser souvent ce qui est commencé inachevé" },
+      { t: "sang", he: "נוטה להעריך את עצמך יתר על המידה", ru: "склонны переоценивать себя", en: "tend to overestimate yourself", fr: "avoir tendance à se surestimer" },
+      { t: "sang", he: "תופס מהר דברים חדשים", ru: "способны быстро схватывать новое", en: "pick up new things quickly", fr: "comprendre vite les choses nouvelles" },
+      { t: "sang", he: "לא יציב בתחומי העניין והנטיות שלך", ru: "неустойчивы в интересах и склонностях", en: "changeable in your interests", fr: "changeant(e) dans vos centres d'intérêt" },
+      { t: "sang", he: "מתגבר בקלות על כישלונות ואי-נעימויות", ru: "легко переживаете неудачи и неприятности", en: "bounce back easily from setbacks", fr: "surmonter facilement les échecs" },
+      { t: "sang", he: "מסתגל בקלות לנסיבות שונות", ru: "легко приспосабливаетесь к разным обстоятельствам", en: "adapt easily to different circumstances", fr: "s'adapter facilement aux circonstances" },
+      { t: "sang", he: "ניגש בהתלהבות לכל משימה חדשה", ru: "с увлечением берётесь за любое новое дело", en: "dive enthusiastically into new tasks", fr: "se lancer avec enthousiasme dans tout nouveau projet" },
+      { t: "sang", he: "מתקרר מהר כשמשהו מפסיק לעניין אותך", ru: "быстро остываете, если дело перестаёт вас интересовать", en: "lose interest quickly once something stops exciting you", fr: "se lasser vite si le sujet cesse de vous intéresser" },
+      { t: "sang", he: "נכנס מהר לעבודה חדשה ועובר בקלות ממשימה למשימה", ru: "быстро включаетесь в новую работу и переключаетесь с одной работы на другую", en: "switch easily from one task to another", fr: "passer facilement d'une tâche à une autre" },
+      { t: "sang", he: "משתעמם מעבודה יומיומית, חדגונית ודקדקנית", ru: "тяготитесь однообразием будничной, кропотливой работы", en: "find routine, meticulous work tedious", fr: "trouver le travail routinier et minutieux pesant" },
+      { t: "sang", he: "חברותי ואדיב, מרגיש בנוח עם אנשים חדשים", ru: "общительны и отзывчивы, не чувствуете скованности с новыми для вас людьми", en: "sociable and comfortable with strangers", fr: "sociable et à l'aise avec les inconnus" },
+      { t: "sang", he: "שומר על קור רוח במצב מפתיע ומורכב", ru: "сохраняете самообладание в неожиданной, сложной обстановке", en: "keep your composure in unexpected situations", fr: "garder son sang-froid dans l'imprévu" },
+      { t: "sang", he: "בעל מצב רוח מרומם ברוב הזמן", ru: "обладаете всегда бодрым настроением", en: "generally maintain an upbeat mood", fr: "avoir généralement une humeur joviale" },
+      { t: "sang", he: "לעיתים מפוזר ונחפז בהחלטות", ru: "часто не собраны, проявляете поспешность в решениях", en: "often scattered and hasty in decisions", fr: "souvent distrait(e) et hâtif(ve) dans vos décisions" },
+      { t: "sang", he: "נוטה להיות מוסח בקלות", ru: "склонны часто отвлекаться", en: "easily distracted", fr: "facilement distrait(e)" },
+      { t: "sang", he: "נרדם ומתעורר במהירות", ru: "быстро засыпаете и пробуждаетесь", en: "fall asleep and wake up quickly", fr: "s'endormir et se réveiller rapidement" },
+      { t: "sang", he: "עמיד ובעל כושר עבודה גבוה", ru: "выносливы и работоспособны", en: "resilient and hardworking", fr: "endurant(e) et travailleur(se)" },
+      { t: "sang", he: "בעל דיבור קולני, מהיר וברור, מלווה במחוות חיות", ru: "обладаете громкой, быстрой, отчётливой речью, сопровождающейся живыми жестами и выразительной мимикой", en: "speak loudly, fast, and clearly with lively gestures", fr: "parler fort, vite et clairement avec des gestes vifs" },
+
+      // Phlegmatic (20)
+      { t: "phleg", he: "רגוע וקר רוח", ru: "спокойны и хладнокровны", en: "calm and cool-headed", fr: "calme et posé(e)" },
+      { t: "phleg", he: "עקבי ויסודי בעניינים שלך", ru: "последовательны и обстоятельны в делах", en: "consistent and thorough in your work", fr: "cohérent(e) et méthodique" },
+      { t: "phleg", he: "זהיר ושקול", ru: "осторожны и рассудительны", en: "cautious and reasonable", fr: "prudent(e) et raisonnable" },
+      { t: "phleg", he: "יודע לחכות בסבלנות", ru: "умеете ждать", en: "able to wait patiently", fr: "savoir attendre avec patience" },
+      { t: "phleg", he: "שקט ולא אוהב לדבר סתם", ru: "молчаливы и не любите попусту болтать", en: "quiet and dislike idle chatter", fr: "silencieux(se), n'aimant pas bavarder inutilement" },
+      { t: "phleg", he: "מאופק וסבלני", ru: "сдержанны и терпеливы", en: "restrained and patient", fr: "réservé(e) et patient(e)" },
+      { t: "phleg", he: "מסיים כל דבר שהתחלת", ru: "доводите начатое дело до конца", en: "finish what you start", fr: "terminer ce que vous commencez" },
+      { t: "phleg", he: "לא מבזבז כוחות לשווא", ru: "не растрачиваете попусту сил", en: "do not waste energy unnecessarily", fr: "ne pas gaspiller votre énergie" },
+      { t: "phleg", he: "מקפיד על סדר יום קבוע ושיטתיות בעבודה", ru: "строго придерживаетесь выработанного распорядка жизни, системы в работе", en: "stick to a structured routine and system", fr: "suivre un emploi du temps et une méthode stricts" },
+      { t: "phleg", he: "מרסן בקלות דחפים רגשיים", ru: "легко сдерживаете порывы", en: "easily restrain your impulses", fr: "contrôler facilement vos impulsions" },
+      { t: "phleg", he: "מושפע מעט משבחים או מביקורת", ru: "маловосприимчивы к одобрению и порицанию", en: "unaffected by praise or criticism", fr: "peu sensible aux éloges ou aux critiques" },
+      { t: "phleg", he: "לא נוטר טינה ומגיב בסלחנות לעקיצות", ru: "незлобивы, проявляете снисходительное отношение к колкостям в свой адрес", en: "mild-tempered and forgiving of barbs", fr: "indulgent(e) face aux remarques piquantes" },
+      { t: "phleg", he: "יציב וקבוע ביחסים ובתחומי עניין", ru: "постоянны в своих отношениях и интересах", en: "constant in relationships and interests", fr: "stable dans vos relations et vos intérêts" },
+      { t: "phleg", he: "נכנס לאט לעבודה ועובר לאט ממשימה למשימה", ru: "медленно включаетесь в работу и переключаетесь с одного дела на другое", en: "warm up slowly and switch tasks slowly", fr: "démarrer lentement et changer lentement de tâche" },
+      { t: "phleg", he: "שוויוני ועקבי ביחסך לכל האנשים", ru: "ровны в отношениях со всеми людьми", en: "even-tempered with everyone", fr: "égal(e) d'humeur avec tout le monde" },
+      { t: "phleg", he: "אוהב סדר ודיוק בכל דבר", ru: "любите аккуратность и порядок во всём", en: "love neatness and order in everything", fr: "aimer l'ordre et la précision en tout" },
+      { t: "phleg", he: "מסתגל בקושי לסביבה חדשה", ru: "с трудом приспосабливаетесь к новой обстановке", en: "find it hard to adapt to new surroundings", fr: "avoir du mal à s'adapter à un nouvel environnement" },
+      { t: "phleg", he: "בעל איפוק ויכולת עמידה", ru: "обладаете выдержкой", en: "have strong self-control", fr: "avoir une grande maîtrise de soi" },
+      { t: "phleg", he: "ניגש ברצינות ובזהירות לקבלת החלטות", ru: "серьёзно и тщательно подходите к принятию решений", en: "approach decisions seriously and carefully", fr: "prendre des décisions avec sérieux et prudence" },
+      { t: "phleg", he: "בעל דיבור רגוע, אחיד וללא הבעות רגש חדות", ru: "обладаете спокойной, равномерной речью, с остановками, без резко выраженных эмоций, мимики и жестикуляции", en: "speak calmly and evenly with little overt emotion", fr: "avoir un débit calme, posé et peu expressif" },
+
+      // Melancholic (20)
+      { t: "mel", he: "ביישן ומופנם", ru: "стеснительны и застенчивы", en: "shy and bashful", fr: "timide et réservé(e)" },
+      { t: "mel", he: "מאבד ביטחון בסביבה חדשה", ru: "теряетесь в новой обстановке", en: "feel lost in new environments", fr: "perdre ses moyens dans un nouveau cadre" },
+      { t: "mel", he: "מתקשה ליצור קשר עם אנשים זרים", ru: "затрудняетесь установить контакт с незнакомыми людьми", en: "find it hard to connect with strangers", fr: "avoir du mal à aborder des inconnus" },
+      { t: "mel", he: "לעיתים קרובות לא מאמין ביכולות שלך", ru: "часто не верите в свои силы", en: "often doubt your own abilities", fr: "douter souvent de ses capacités" },
+      { t: "mel", he: "מתמודד בקלות עם בדידות", ru: "легко переносите одиночество", en: "tolerate solitude easily", fr: "supporter facilement la solitude" },
+      { t: "mel", he: "מרגיש דיכדוך ובלבול בעקבות כישלונות", ru: "чувствуете подавленность и растерянность при неудачах", en: "feel down and confused after failures", fr: "se sentir abattu(e) et perdu(e) en cas d'échec" },
+      { t: "mel", he: "נוטה להסתגר בתוך עצמך", ru: "склонны «уходить» в себя", en: "tend to withdraw inward", fr: "avoir tendance à se replier sur soi" },
+      { t: "mel", he: "מתעייף במהירות", ru: "быстро утомляетесь", en: "tire quickly", fr: "se fatiguer rapidement" },
+      { t: "mel", he: "בעל דיבור שקט, שלעיתים יורד לכדי לחישה", ru: "обладаете тихой речью, иногда снижающейся до шёпота", en: "speak softly, sometimes down to a whisper", fr: "parler doucement, parfois presque à voix basse" },
+      { t: "mel", he: "מסתגל באופן לא מודע לאופי של בן השיח", ru: "невольно приспосабливаетесь к характеру собеседника", en: "unconsciously adapt to whoever you're talking to", fr: "s'adapter involontairement au caractère de l'interlocuteur" },
+      { t: "mel", he: "רגיש עד כדי דמעות", ru: "впечатлительны до слезливости", en: "sensitive, easily moved to tears", fr: "très émotif(ve), jusqu'aux larmes" },
+      { t: "mel", he: "רגיש מאוד לשבחים ולביקורת", ru: "чрезвычайно восприимчивы к одобрению и порицанию", en: "extremely sensitive to praise and criticism", fr: "très sensible aux compliments et aux critiques" },
+      { t: "mel", he: "מציב דרישות גבוהות לעצמך ולאחרים", ru: "предъявляете высокие требования к себе и окружающим", en: "set very high standards for yourself and others", fr: "avoir des exigences élevées envers soi et les autres" },
+      { t: "mel", he: "נוטה לחשדנות ולדאגנות יתר", ru: "склонны к подозрительности, мнительности", en: "prone to suspicion and overthinking", fr: "enclin(e) à la méfiance et aux inquiétudes" },
+      { t: "mel", he: "רגיש ופגיע מאוד", ru: "болезненно чувствительны и легко ранимы", en: "deeply sensitive and easily hurt", fr: "très vulnérable et facilement blessé(e)" },
+      { t: "mel", he: "נעלב יתר על המידה", ru: "чрезмерно обидчивы", en: "overly touchy or quick to take offense", fr: "excessivement susceptible" },
+      { t: "mel", he: "סגור ולא חברותי, לא משתף אחרים במחשבותיך", ru: "скрытны и необщительны, не делитесь ни с кем своими мыслями", en: "secretive and rarely share your thoughts", fr: "réservé(e), partageant rarement vos pensées" },
+      { t: "mel", he: "פחות אקטיבי וחששן", ru: "малоактивны и робки", en: "passive and timid", fr: "peu actif(ve) et craintif(ve)" },
+      { t: "mel", he: "ותרן ונוח להיכנע", ru: "уступчивы, покорны", en: "compliant and yielding", fr: "conciliant(e) et soumis(e)" },
+      { t: "mel", he: "שואף לעורר אמפתיה ועזרה אצל הסובבים", ru: "стремитесь вызвать сочувствие и помощь у окружающих", en: "seek empathy and support from others", fr: "rechercher la compassion et l'aide des autres" }
+    ];
+
+    const order = ITEMS.map((item, idx) => ({ id: idx + 1, ...item }));
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+
+    let lang = "he";
+    const answers = {};
+    let currentBatch = "1";
+    let currentIndex = 0;
+
+    function getBatch() {
+      if (currentBatch === "all") return order;
+      const b = Number(currentBatch);
+      return order.slice((b - 1) * 20, b * 20);
+    }
+
+    function setAnswer(id, val) {
+      answers[id] = val;
+      const list = getBatch();
+      if (currentIndex < list.length - 1) currentIndex += 1;
+      renderAll();
+    }
+
+    function calcStats() {
+      const counts = { chol: 0, sang: 0, phleg: 0, mel: 0 };
+      let answered = 0;
+      for (const q of order) {
+        if (answers[q.id] !== undefined) answered += 1;
+        if (answers[q.id] === true) counts[q.t] += 1;
+      }
+      const totalYes = counts.chol + counts.sang + counts.phleg + counts.mel;
+      const pct = (k) => (totalYes ? Math.round((counts[k] / totalYes) * 100) : 0);
+      return {
+        answered,
+        totalYes,
+        counts,
+        pChol: pct("chol"),
+        pSang: pct("sang"),
+        pPhleg: pct("phleg"),
+        pMel: pct("mel")
+      };
+    }
+
+    function buildShareText() {
+      const u = UI[lang];
+      const s = calcStats();
+      const name = document.getElementById("participantName").value.trim();
+      return [
+        u.shareHeader(name),
+        `${u.types.chol}: ${s.pChol}% (${s.counts.chol}/20)`,
+        `${u.types.sang}: ${s.pSang}% (${s.counts.sang}/20)`,
+        `${u.types.phleg}: ${s.pPhleg}% (${s.counts.phleg}/20)`,
+        `${u.types.mel}: ${s.pMel}% (${s.counts.mel}/20)`,
+        u.shareAnswered(s.answered)
+      ].join("\n");
+    }
+
+    function renderStaticUI() {
+      const u = UI[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = u.dir;
+      document.getElementById("uiTitle").textContent = u.title;
+      document.getElementById("uiSubtitle").textContent = u.subtitle;
+      ["b1", "b2", "b3", "b4", "bAll"].forEach((id, i) => {
+        document.getElementById(id).textContent = u.batches[i];
+      });
+      document.getElementById("btnYes").textContent = u.yes;
+      document.getElementById("btnNo").textContent = u.no;
+      document.getElementById("btnPrev").textContent = u.prev;
+      document.getElementById("btnNext").textContent = u.next;
+      document.getElementById("uiResultsTitle").textContent = u.resultsTitle;
+      document.getElementById("participantName").placeholder = u.namePlaceholder;
+      document.getElementById("copyResultsBtn").textContent = u.copyBtn;
+      document.getElementById("whatsappBtn").textContent = u.waBtn;
+      document.getElementById("resetBtn").textContent = u.resetBtn;
+      document.getElementById("uiListTitle").textContent = u.listTitle;
+    }
+
+    function renderStats() {
+      const u = UI[lang];
+      const s = calcStats();
+      const pctDone = Math.round((s.answered / 80) * 100);
+      document.getElementById("progressBar").style.width = pctDone + "%";
+      document.getElementById("progressText").textContent = u.answered(s.answered, 80, pctDone);
+
+      const cards = [
+        { label: u.types.chol, val: s.pChol + "%", raw: u.rawOf(s.counts.chol) },
+        { label: u.types.sang, val: s.pSang + "%", raw: u.rawOf(s.counts.sang) },
+        { label: u.types.phleg, val: s.pPhleg + "%", raw: u.rawOf(s.counts.phleg) },
+        { label: u.types.mel, val: s.pMel + "%", raw: u.rawOf(s.counts.mel) }
+      ];
+      document.getElementById("statsGrid").innerHTML = cards.map((c) => `
+        <div class="stat-box">
+          <div class="stat-title">${c.label}</div>
+          <div class="stat-val">${c.val}</div>
+          <div class="stat-raw">${c.raw}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("whatsappBtn").href =
+        "https://wa.me/?text=" + encodeURIComponent(buildShareText());
+    }
+
+    function renderActiveCard() {
+      const u = UI[lang];
+      const list = getBatch();
+      if (!list.length) return;
+      if (currentIndex >= list.length) currentIndex = 0;
+      const q = list[currentIndex];
+      document.getElementById("qCounter").textContent = u.counter(currentIndex + 1, list.length, answers[q.id]);
+      document.getElementById("qBatchTag").textContent = u.batchTag(currentBatch);
+      document.getElementById("qText").textContent = u.qPrefix + q[lang];
+    }
+
+    function renderList() {
+      const u = UI[lang];
+      const list = getBatch();
+      document.getElementById("questionList").innerHTML = list.map((q, idx) => {
+        const a = answers[q.id];
+        const cls = a === true ? "picked-yes" : a === false ? "picked-no" : "";
+        return `
+          <div class="q-item ${cls}">
+            <div class="q-item-text"><strong>${idx + 1}.</strong> ${u.qPrefix}${q[lang]}</div>
+            <div class="mini-btns">
+              <button class="mini-btn btn-yes" onclick="setAnswer(${q.id}, true)">${u.yes}</button>
+              <button class="mini-btn btn-no" onclick="setAnswer(${q.id}, false)">${u.no}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      renderStaticUI();
+      renderActiveCard();
+      renderList();
+      renderStats();
+    }
+
+    document.querySelectorAll("#langBar button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#langBar button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        lang = btn.dataset.lang;
+        document.getElementById("statusNote").textContent = "";
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll("#batchBar button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#batchBar button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentBatch = btn.dataset.batch;
+        currentIndex = 0;
+        renderAll();
+      });
+    });
+
+    document.getElementById("btnYes").addEventListener("click", () => {
+      const list = getBatch();
+      if (list[currentIndex]) setAnswer(list[currentIndex].id, true);
+    });
+
+    document.getElementById("btnNo").addEventListener("click", () => {
+      const list = getBatch();
+      if (list[currentIndex]) setAnswer(list[currentIndex].id, false);
+    });
+
+    document.getElementById("btnPrev").addEventListener("click", () => {
+      const list = getBatch();
+      currentIndex = (currentIndex - 1 + list.length) % list.length;
+      renderActiveCard();
+    });
+
+    document.getElementById("btnNext").addEventListener("click", () => {
+      const list = getBatch();
+      currentIndex = (currentIndex + 1) % list.length;
+      renderActiveCard();
+    });
+
+    document.getElementById("participantName").addEventListener("input", renderStats);
+
+    document.getElementById("copyResultsBtn").addEventListener("click", () => {
+      const text = buildShareText();
+      const note = document.getElementById("statusNote");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => { note.textContent = UI[lang].copied; })
+          .catch(() => { note.textContent = UI[lang].copyFail; });
+      } else {
+        note.textContent = UI[lang].copyFail;
+      }
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      for (const k of Object.keys(answers)) delete answers[k];
+      currentIndex = 0;
+      document.getElementById("statusNote").textContent = UI[lang].resetDone;
+      renderAll();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
