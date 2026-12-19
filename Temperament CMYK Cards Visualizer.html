@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="ru" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Temperament Cards — CMYK-Galen (cards.html)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f4f3ef;
+      color: #1f1f1d;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .card-aspect {
+      aspect-ratio: 3 / 4;
+    }
+    .color-transition {
+      transition: background-color 0.25s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+  <div class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
+
+    <!-- Header & UI Language Switcher -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      <div class="text-center sm:text-start">
+        <h1 id="uiTitle" class="text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-900">
+          Цветовые карточки темперамента
+        </h1>
+        <p id="uiSubtitle" class="text-sm sm:text-base text-neutral-500 mt-1">
+          Модель CMYK-Galen · 11 проекций (4D → 3D → 2D) и концентрическая диаграмма
+        </p>
+      </div>
+
+      <!-- Language switcher (RU / EN / FR / HE) -->
+      <div class="flex items-center justify-center gap-1.5 bg-white border border-neutral-200/80 rounded-xl p-1 shadow-sm self-center sm:self-auto" role="group" aria-label="Language switcher">
+        <button type="button" data-lang="ru" class="lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-neutral-900 text-white">RU</button>
+        <button type="button" data-lang="en" class="lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-neutral-700 hover:bg-neutral-100">EN</button>
+        <button type="button" data-lang="fr" class="lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-neutral-700 hover:bg-neutral-100">FR</button>
+        <button type="button" data-lang="he" class="lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-neutral-700 hover:bg-neutral-100">HE</button>
+      </div>
+    </header>
+
+    <!-- Prominent Save / Reset Warning Banner -->
+    <section id="warningBanner" class="bg-amber-50 border border-amber-300 rounded-2xl shadow-sm p-4 sm:p-5 mb-6 text-amber-950" role="status" aria-live="polite">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2 text-sm font-bold text-amber-900">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+            <span id="warnTitle">Важно: данные сбрасываются при закрытии или обновлении</span>
+          </div>
+          <p id="warnBody" class="text-xs sm:text-sm text-amber-900/90 leading-relaxed">
+            Результаты не сохраняются автоматически между сеансами. Перед выходом скопируйте текст, сохраните ссылку или скачайте SVG/PNG.
+          </p>
+          <p id="warnStatus" class="text-xs font-medium text-amber-800 min-h-[1.1rem]"></p>
+        </div>
+
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button id="copyTextBtn" type="button" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-amber-400 text-amber-950 hover:bg-amber-100 active:scale-[0.99] transition">
+            Копировать текст
+          </button>
+          <button id="copyLinkBtn" type="button" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-amber-400 text-amber-950 hover:bg-amber-100 active:scale-[0.99] transition">
+            Копировать ссылку
+          </button>
+          <button id="bannerSvgBtn" type="button" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-900 text-white hover:bg-amber-800 active:scale-[0.99] transition">
+            SVG
+          </button>
+          <button id="bannerPngBtn" type="button" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-900 text-white hover:bg-amber-800 active:scale-[0.99] transition">
+            PNG
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Input Controls & 4-Language Parser -->
+    <section class="bg-white border border-neutral-200/80 rounded-2xl shadow-sm p-4 sm:p-6 mb-8 sm:mb-10" aria-label="Controls and Parser">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-4">
+        <div class="flex flex-col gap-1.5">
+          <label for="inputC" class="text-xs font-semibold text-neutral-600 flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#00AEEF] shrink-0"></span>
+            <span id="labelC">Флегматик (C)</span>
+          </label>
+          <div class="relative flex items-center">
+            <input id="inputC" type="number" min="0" max="100" step="any" value="22" inputmode="decimal"
+              class="w-full bg-neutral-100 border border-neutral-200 rounded-xl px-3 py-2.5 pr-8 text-base font-semibold text-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-800 focus:bg-white transition">
+            <span class="absolute end-3 text-sm text-neutral-500 pointer-events-none">%</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="inputM" class="text-xs font-semibold text-neutral-600 flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#EC008C] shrink-0"></span>
+            <span id="labelM">Сангвиник (M)</span>
+          </label>
+          <div class="relative flex items-center">
+            <input id="inputM" type="number" min="0" max="100" step="any" value="31" inputmode="decimal"
+              class="w-full bg-neutral-100 border border-neutral-200 rounded-xl px-3 py-2.5 pr-8 text-base font-semibold text-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-800 focus:bg-white transition">
+            <span class="absolute end-3 text-sm text-neutral-500 pointer-events-none">%</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="inputY" class="text-xs font-semibold text-neutral-600 flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#FFD200] shrink-0"></span>
+            <span id="labelY">Холерик (Y)</span>
+          </label>
+          <div class="relative flex items-center">
+            <input id="inputY" type="number" min="0" max="100" step="any" value="27" inputmode="decimal"
+              class="w-full bg-neutral-100 border border-neutral-200 rounded-xl px-3 py-2.5 pr-8 text-base font-semibold text-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-800 focus:bg-white transition">
+            <span class="absolute end-3 text-sm text-neutral-500 pointer-events-none">%</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="inputK" class="text-xs font-semibold text-neutral-600 flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#222222] shrink-0"></span>
+            <span id="labelK">Меланхолик (K)</span>
+          </label>
+          <div class="relative flex items-center">
+            <input id="inputK" type="number" min="0" max="100" step="any" value="20" inputmode="decimal"
+              class="w-full bg-neutral-100 border border-neutral-200 rounded-xl px-3 py-2.5 pr-8 text-base font-semibold text-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-800 focus:bg-white transition">
+            <span class="absolute end-3 text-sm text-neutral-500 pointer-events-none">%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sum Indicator & Normalize Action -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-neutral-100">
+        <div class="flex flex-wrap items-center gap-2 text-sm">
+          <span id="sumBadge" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+            Сумма: 100%
+          </span>
+          <span id="metaBadge" class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-neutral-100 text-neutral-600 border border-neutral-200 hidden"></span>
+        </div>
+        <button id="normalizeBtn" type="button"
+          class="w-full sm:w-auto px-4 py-2 text-xs sm:text-sm font-medium rounded-xl border border-neutral-200 bg-neutral-50 text-neutral-800 hover:bg-neutral-100 active:scale-[0.99] transition">
+          Нормализовать к 100%
+        </button>
+      </div>
+
+      <!-- Raw Result Textarea -->
+      <div>
+        <label id="parserLabel" for="rawResultInput" class="block text-xs font-semibold text-neutral-600 mb-1.5">
+          Вставить результат теста (RU / EN / FR / HE, включая WhatsApp)
+        </label>
+        <textarea id="rawResultInput" rows="5" dir="auto"
+          class="w-full bg-neutral-50 border border-neutral-200 rounded-xl p-3 text-sm text-neutral-800 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-800 focus:bg-white transition resize-y"
+          placeholder="Вставьте результат из теста или WhatsApp..."></textarea>
+        <div class="flex flex-wrap items-center justify-between gap-3 mt-3">
+          <span id="parseStatus" class="text-xs text-neutral-500">
+            Готово: вставьте результат и нажмите «Распознать и применить».
+          </span>
+          <button id="parseBtn" type="button"
+            class="w-full sm:w-auto px-5 py-2.5 text-sm font-semibold rounded-xl bg-neutral-900 text-white hover:bg-neutral-800 active:scale-[0.99] transition shadow-sm">
+            Распознать и применить
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Concentric SVG Diagram -->
+    <section class="bg-white border border-neutral-200/80 rounded-2xl shadow-sm p-4 sm:p-8 mb-10" aria-label="Concentric SVG Diagram">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+        <div>
+          <h2 id="diagramTitle" class="text-lg sm:text-xl font-semibold text-neutral-900">
+            Интегральная концентрическая диаграмма
+          </h2>
+          <p id="diagramSubtitle" class="text-xs sm:text-sm text-neutral-500 mt-0.5">
+            Центр 4D · 4 разомкнутых кольца 3D (по 3 квадранта) · 4 кольца 2D (6 пар без пересечений)
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 mt-2 sm:mt-0">
+          <button id="downloadSvgBtn" type="button"
+            class="flex-1 sm:flex-none px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-neutral-900 text-white hover:bg-neutral-800 active:scale-[0.99] transition">
+            Скачать SVG
+          </button>
+          <button id="downloadDiagramPngBtn" type="button"
+            class="flex-1 sm:flex-none px-4 py-2 text-xs sm:text-sm font-medium rounded-xl border border-neutral-200 bg-white text-neutral-800 hover:bg-neutral-50 active:scale-[0.99] transition">
+            Скачать PNG
+          </button>
+        </div>
+      </div>
+
+      <div id="diagramWrap" class="w-full max-w-[660px] mx-auto"></div>
+      <div id="diagramLegend" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 mt-6 pt-5 border-t border-neutral-100"></div>
+    </section>
+
+    <!-- Section 2: 11 Cards (4D -> 3D -> 2D) -->
+    <section aria-label="11 Color Cards">
+      <div class="mb-6">
+        <h2 id="cardsTitle" class="text-lg sm:text-xl font-semibold text-neutral-900">
+          Цветовые карточки (11 проекций)
+        </h2>
+        <p id="cardsSubtitle" class="text-xs sm:text-sm text-neutral-500 mt-0.5">
+          Верхние 2/3 — чистый цвет без меток. Нижняя 1/3 — подпись, HEX/RGB и экспорт PNG (900×1200 px).
+        </p>
+      </div>
+
+      <h3 id="group4DTitle" class="text-xs font-semibold uppercase tracking-wider text-neutral-500 mb-3">
+        Полный профиль (4D — 1 карточка)
+      </h3>
+      <div id="cards4D" class="grid grid-cols-1 max-w-sm gap-5 mb-8"></div>
+
+      <h3 id="group3DTitle" class="text-xs font-semibold uppercase tracking-wider text-neutral-500 mb-3">
+        Тройные проекции (3D — 4 карточки)
+      </h3>
+      <div id="cards3D" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8"></div>
+
+      <h3 id="group2DTitle" class="text-xs font-semibold uppercase tracking-wider text-neutral-500 mb-3">
+        Парные проекции (2D — 6 карточек)
+      </h3>
+      <div id="cards2D" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+  </div>
+
+  <!-- Toast feedback -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-xl bg-neutral-900 text-white text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
+
+  <script>
+    // ---------------------------------------------------------
+    // 1. Single Source of Truth State
+    // ---------------------------------------------------------
+    const state = {
+      C: 22,
+      M: 31,
+      Y: 27,
+      K: 20,
+      rawCounts: { C: null, M: null, Y: null, K: null },
+      answeredTotal: null,
+      lang: 'ru'
+    };
+
+    const I18N = {
+      ru: {
+        title: 'Цветовые карточки темперамента',
+        subtitle: 'Модель CMYK-Galen · 11 проекций (4D → 3D → 2D) и концентрическая диаграмма',
+        warnTitle: 'Важно: данные сбрасываются при закрытии или обновлении',
+        warnBody: 'Результаты не сохраняются автоматически между сеансами. Перед выходом скопируйте текст, сохраните ссылку или скачайте SVG/PNG.',
+        copyText: 'Копировать текст',
+        copyLink: 'Копировать ссылку',
+        normalize: 'Нормализовать к 100%',
+        parserLabel: 'Вставить результат теста (RU / EN / FR / HE, включая WhatsApp)',
+        parserPlaceholder: 'Вставьте результат из теста или WhatsApp...',
+        parseBtn: 'Распознать и применить',
+        diagramTitle: 'Интегральная концентрическая диаграмма',
+        diagramSubtitle: 'Центр 4D · 4 разомкнутых кольца 3D (по 3 квадранта) · 4 кольца 2D (6 пар без пересечений)',
+        downloadSvg: 'Скачать SVG',
+        downloadPng: 'Скачать PNG',
+        cardsTitle: 'Цветовые карточки (11 проекций)',
+        cardsSubtitle: 'Верхние 2/3 — чистый цвет без меток. Нижняя 1/3 — подпись, HEX/RGB и экспорт PNG (900×1200 px).',
+        group4D: 'Полный профиль (4D — 1 карточка)',
+        group3D: 'Тройные проекции (3D — 4 карточки)',
+        group2D: 'Парные проекции (2D — 6 карточек)',
+        cardPngBtn: 'Скачать PNG (900×1200)',
+        cLabel: 'Флегматик (C)',
+        mLabel: 'Сангвиник (M)',
+        yLabel: 'Холерик (Y)',
+        kLabel: 'Меланхолик (K)',
+        sumOk: (s) => `Сумма: ${s}%`,
+        sumWarn: (s) => `Сумма: ${s}% (рекомендуется 100%)`,
+        answeredPrefix: (t) => `Отвечено: ${t}`,
+        copiedText: 'Текст результата скопирован.',
+        copiedLink: 'Ссылка с параметрами скопирована.',
+        copyFail: 'Не удалось скопировать автоматически.',
+        missingAxes: (m) => `Не найдены оси: ${m.join(', ')}.`,
+        parsedOk: (s, langs, total) =>
+          `Распознано: C=${s.C}%, M=${s.M}%, Y=${s.Y}%, K=${s.K}% (сумма ${Math.round((s.C + s.M + s.Y + s.K) * 100) / 100}%)${langs.length ? ' · ' + langs.join('/') : ''}${total ? ' · ' + total : ''}`,
+        qLabels: { c: 'Флегматик (C)', m: 'Сангвиник (M)', y: 'Холерик (Y)', k: 'Меланхолик (K)' },
+        texts: {
+          '4d-cmyk': 'Уравновешенный живой центр с заметным импульсом и устойчивой опорой.',
+          '3d-cmy': 'Практичный контур действия, где инициатива опирается на выносливость.',
+          '3d-cmk': 'Мягкая адаптивность и такт, внимание к атмосфере и деталям.',
+          '3d-cyk': 'Собранный, весомый слой для сложных и ответственных решений.',
+          '3d-myk': 'Быстрый, заряженный отклик — эмоции и импульсы проживаются ярко.',
+          '2d-cm': 'Ровная, располагающая открытость в общении и совместной работе.',
+          '2d-cy': 'Способность сдвинуть задачу с места без хаотичного рывка.',
+          '2d-ck': 'Тихая зона восстановления, анализа и аккуратной сверки фактов.',
+          '2d-my': 'Главный мотор старта, скорости, предприимчивости и вовлечения.',
+          '2d-mk': 'Умение быть на виду, сохраняя тонкую чувствительность к тону.',
+          '2d-yk': 'Внутренний накал в стрессе — сильный заряд и глубокое переживание.'
+        }
+      },
+      en: {
+        title: 'Temperament Color Cards',
+        subtitle: 'CMYK-Galen Model · 11 projections (4D → 3D → 2D) & concentric SVG diagram',
+        warnTitle: 'Important: data resets on close or reload',
+        warnBody: 'Results are not persisted automatically between sessions. Copy the text, save the link, or download SVG/PNG before leaving.',
+        copyText: 'Copy text',
+        copyLink: 'Copy link',
+        normalize: 'Normalize to 100%',
+        parserLabel: 'Paste test results (RU / EN / FR / HE, including WhatsApp)',
+        parserPlaceholder: 'Paste results from the test or WhatsApp...',
+        parseBtn: 'Parse & apply',
+        diagramTitle: 'Integral Concentric Diagram',
+        diagramSubtitle: '4D center · 4 open 3D rings (3 quadrants each) · 4 non-overlapping 2D rings (6 pairs)',
+        downloadSvg: 'Download SVG',
+        downloadPng: 'Download PNG',
+        cardsTitle: 'Color Cards (11 projections)',
+        cardsSubtitle: 'Top 2/3 — pure color without labels. Bottom 1/3 — caption, HEX/RGB & PNG export (900×1200 px).',
+        group4D: 'Full Profile (4D — 1 card)',
+        group3D: 'Triple Projections (3D — 4 cards)',
+        group2D: 'Pair Projections (2D — 6 cards)',
+        cardPngBtn: 'Download PNG (900×1200)',
+        cLabel: 'Phlegmatic (C)',
+        mLabel: 'Sanguine (M)',
+        yLabel: 'Choleric (Y)',
+        kLabel: 'Melancholic (K)',
+        sumOk: (s) => `Sum: ${s}%`,
+        sumWarn: (s) => `Sum: ${s}% (100% recommended)`,
+        answeredPrefix: (t) => `Answered: ${t}`,
+        copiedText: 'Result text copied.',
+        copiedLink: 'Shareable link copied.',
+        copyFail: 'Automatic copy failed.',
+        missingAxes: (m) => `Missing axes: ${m.join(', ')}.`,
+        parsedOk: (s, langs, total) =>
+          `Parsed: C=${s.C}%, M=${s.M}%, Y=${s.Y}%, K=${s.K}% (sum ${Math.round((s.C + s.M + s.Y + s.K) * 100) / 100}%)${langs.length ? ' · ' + langs.join('/') : ''}${total ? ' · ' + total : ''}`,
+        qLabels: { c: 'Phlegmatic (C)', m: 'Sanguine (M)', y: 'Choleric (Y)', k: 'Melancholic (K)' },
+        texts: {
+          '4d-cmyk': 'Balanced, living core combining visible momentum with steady grounding.',
+          '3d-cmy': 'Practical action contour where initiative rests on endurance.',
+          '3d-cmk': 'Soft adaptability and tact, attentive to climate and detail.',
+          '3d-cyk': 'Composed, weighty layer for complex and accountable decisions.',
+          '3d-myk': 'Fast, charged response — emotions and impulses register vividly.',
+          '2d-cm': 'Even, welcoming openness in dialogue and shared work.',
+          '2d-cy': 'Ability to move tasks forward without chaotic lurching.',
+          '2d-ck': 'Quiet recovery zone for analysis and careful verification.',
+          '2d-my': 'Primary engine of launch, speed, enterprise, and engagement.',
+          '2d-mk': 'Presence in public while keeping fine sensitivity to tone.',
+          '2d-yk': 'Internal tension under stress — strong charge and deep feeling.'
+        }
+      },
+      fr: {
+        title: 'Cartes Couleurs du Tempérament',
+        subtitle: 'Modèle CMYK-Galen · 11 projections (4D → 3D → 2D) et diagramme concentrique',
+        warnTitle: 'Important : données réinitialisées à la fermeture ou au rechargement',
+        warnBody: 'Aucun enregistrement automatique entre les sessions. Copiez le texte, gardez le lien ou téléchargez SVG/PNG avant de quitter.',
+        copyText: 'Copier le texte',
+        copyLink: 'Copier le lien',
+        normalize: 'Normaliser à 100 %',
+        parserLabel: 'Coller les résultats (RU / EN / FR / HE, y compris WhatsApp)',
+        parserPlaceholder: 'Collez les résultats du test ou de WhatsApp...',
+        parseBtn: 'Analyser et appliquer',
+        diagramTitle: 'Diagramme Concentrique Intégral',
+        diagramSubtitle: 'Centre 4D · 4 anneaux 3D ouverts (3 quadrants) · 4 anneaux 2D sans chevauchement (6 paires)',
+        downloadSvg: 'Télécharger SVG',
+        downloadPng: 'Télécharger PNG',
+        cardsTitle: 'Cartes Couleurs (11 projections)',
+        cardsSubtitle: '2/3 supérieurs — couleur pure. 1/3 inférieur — légende, HEX/RGB et export PNG (900×1200 px).',
+        group4D: 'Profil complet (4D — 1 carte)',
+        group3D: 'Projections triples (3D — 4 cartes)',
+        group2D: 'Projections paires (2D — 6 cartes)',
+        cardPngBtn: 'Télécharger PNG (900×1200)',
+        cLabel: 'Flegmatique (C)',
+        mLabel: 'Sanguin (M)',
+        yLabel: 'Colérique (Y)',
+        kLabel: 'Mélancolique (K)',
+        sumOk: (s) => `Somme : ${s} %`,
+        sumWarn: (s) => `Somme : ${s} % (100 % recommandé)`,
+        answeredPrefix: (t) => `Répondu : ${t}`,
+        copiedText: 'Texte des résultats copié.',
+        copiedLink: 'Lien de partage copié.',
+        copyFail: 'Copie automatique impossible.',
+        missingAxes: (m) => `Axes manquants : ${m.join(', ')}.`,
+        parsedOk: (s, langs, total) =>
+          `Analysé : C=${s.C}%, M=${s.M}%, Y=${s.Y}%, K=${s.K}% (somme ${Math.round((s.C + s.M + s.Y + s.K) * 100) / 100}%)${langs.length ? ' · ' + langs.join('/') : ''}${total ? ' · ' + total : ''}`,
+        qLabels: { c: 'Flegmatique (C)', m: 'Sanguin (M)', y: 'Colérique (Y)', k: 'Mélancolique (K)' },
+        texts: {
+          '4d-cmyk': 'Centre vivant et équilibré alliant élan visible et assise stable.',
+          '3d-cmy': 'Contour d’action pratique où l’initiative s’appuie sur l’endurance.',
+          '3d-cmk': 'Adaptabilité douce et tact, attentif au climat et aux détails.',
+          '3d-cyk': 'Couche posée et dense pour les décisions exigeantes.',
+          '3d-myk': 'Réponse vive et chargée — émotions et élans se vivent fort.',
+          '2d-cm': 'Ouverture régulière et accueillante dans l’échange et le travail.',
+          '2d-cy': 'Capacité à lancer une tâche sans à-coups chaotiques.',
+          '2d-ck': 'Zone calme de récupération, d’analyse et de vérification.',
+          '2d-my': 'Moteur principal de démarrage, vitesse, initiative et adhésion.',
+          '2d-mk': 'Présence visible tout en gardant une sensibilité fine au ton.',
+          '2d-yk': 'Tension intérieure sous stress — forte charge et profondeur.'
+        }
+      },
+      he: {
+        title: 'כרטיסי צבע של טמפרמנט',
+        subtitle: 'מודל CMYK-Galen · 11 היטלים (4D → 3D → 2D) ותרשים קונצנטרי',
+        warnTitle: 'חשוב: הנתונים מתאפסים בסגירה או ברענון',
+        warnBody: 'התוצאות אינן נשמרות אוטומטית בין הפעלות. העתיקו את הטקסט, שמרו את הקישור או הורידו SVG/PNG לפני היציאה.',
+        copyText: 'העתק טקסט',
+        copyLink: 'העתק קישור',
+        normalize: 'נרמל ל-100%',
+        parserLabel: 'הדבקת תוצאות המבחן (RU / EN / FR / HE, כולל WhatsApp)',
+        parserPlaceholder: 'הדביקו כאן את תוצאות המבחן או מ-WhatsApp...',
+        parseBtn: 'זהה והחל',
+        diagramTitle: 'תרשים קונצנטרי אינטגרלי',
+        diagramSubtitle: 'מרכז 4D · 4 טבעות 3D פתוחות (3 רבעים כל אחת) · 4 טבעות 2D ללא חפיפה (6 זוגות)',
+        downloadSvg: 'הורד SVG',
+        downloadPng: 'הורד PNG',
+        cardsTitle: 'כרטיסי צבע (11 היטלים)',
+        cardsSubtitle: '2/3 עליונים — צבע נקי. 1/3 תחתון — כיתוב, HEX/RGB וייצוא PNG (900×1200 px).',
+        group4D: 'פרופיל מלא (4D — כרטיס 1)',
+        group3D: 'היטלים משולשים (3D — 4 כרטיסים)',
+        group2D: 'היטלים זוגיים (2D — 6 כרטיסים)',
+        cardPngBtn: 'הורד PNG (900×1200)',
+        cLabel: 'פלגמטי (C)',
+        mLabel: 'סנגוויני (M)',
+        yLabel: 'כולריק (Y)',
+        kLabel: 'מלנכולי (K)',
+        sumOk: (s) => `סכום: ${s}%`,
+        sumWarn: (s) => `סכום: ${s}% (מומלץ 100%)`,
+        answeredPrefix: (t) => `נענו: ${t}`,
+        copiedText: 'טקסט התוצאות הועתק.',
+        copiedLink: 'הקישור הועתק.',
+        copyFail: 'ההעתקה האוטומטית נכשלה.',
+        missingAxes: (m) => `חסרים צירים: ${m.join(', ')}.`,
+        parsedOk: (s, langs, total) =>
+          `זוהה: C=${s.C}%, M=${s.M}%, Y=${s.Y}%, K=${s.K}% (סכום ${Math.round((s.C + s.M + s.Y + s.K) * 100) / 100}%)${langs.length ? ' · ' + langs.join('/') : ''}${total ? ' · ' + total : ''}`,
+        qLabels: { c: 'פלגמטי (C)', m: 'סנגוויני (M)', y: 'כולריק (Y)', k: 'מלנכולי (K)' },
+        texts: {
+          '4d-cmyk': 'מרכז חי ומאוזן המשלב תנופה נראית עם עוגן יציב.',
+          '3d-cmy': 'מתאר פעולה מעשי שבו יוזמה נשענת על סיבולת.',
+          '3d-cmk': 'גמישות רכה וטאקט, קשב לאווירה ולפרטים.',
+          '3d-cyk': 'שכבה ממוקדת וכבדת משקל להחלטות מורכבות.',
+          '3d-myk': 'תגובה מהירה וטעונה — רגשות ודחפים נחווים בעוצמה.',
+          '2d-cm': 'פתיחות רגועה ומזמינה בשיח ובעבודה משותפת.',
+          '2d-cy': 'יכולת להניע משימה קדימה ללא קפיצות אקראיות.',
+          '2d-ck': 'אזור התאוששות שקט לניתוח ובדיקה מדויקת.',
+          '2d-my': 'המנוע המרכזי להתנעה, מהירות, יזמה והנעה.',
+          '2d-mk': 'נוכחות בולטת תוך שמירה על רגישות דקה לטון.',
+          '2d-yk': 'מתח פנימי תחת עומס — מטען חזק וחוויה עמוקה.'
+        }
+      }
+    };
+
+    const PROJECTIONS = [
+      { id: '4d-cmyk', group: '4D', axes: { c: true, m: true, y: true, k: true }, shortTitle: '4D · C × M × Y × K', file: 'card-01-4d-cmyk.png' },
+      { id: '3d-cmy',  group: '3D', axes: { c: true, m: true, y: true, k: false }, shortTitle: '3D · C × M × Y', file: 'card-02-3d-cmy.png' },
+      { id: '3d-cmk',  group: '3D', axes: { c: true, m: true, y: false, k: true }, shortTitle: '3D · C × M × K', file: 'card-03-3d-cmk.png' },
+      { id: '3d-cyk',  group: '3D', axes: { c: true, m: false, y: true, k: true }, shortTitle: '3D · C × Y × K', file: 'card-04-3d-cyk.png' },
+      { id: '3d-myk',  group: '3D', axes: { c: false, m: true, y: true, k: true }, shortTitle: '3D · M × Y × K', file: 'card-05-3d-myk.png' },
+      { id: '2d-cm',   group: '2D', axes: { c: true, m: true, y: false, k: false }, shortTitle: '2D · C × M', file: 'card-06-2d-cm.png' },
+      { id: '2d-cy',   group: '2D', axes: { c: true, m: false, y: true, k: false }, shortTitle: '2D · C × Y', file: 'card-07-2d-cy.png' },
+      { id: '2d-ck',   group: '2D', axes: { c: true, m: false, y: false, k: true }, shortTitle: '2D · C × K', file: 'card-08-2d-ck.png' },
+      { id: '2d-my',   group: '2D', axes: { c: false, m: true, y: true, k: false }, shortTitle: '2D · M × Y', file: 'card-09-2d-my.png' },
+      { id: '2d-mk',   group: '2D', axes: { c: false, m: true, y: false, k: true }, shortTitle: '2D · M × K', file: 'card-10-2d-mk.png' },
+      { id: '2d-yk',   group: '2D', axes: { c: false, m: false, y: true, k: true }, shortTitle: '2D · Y × K', file: 'card-11-2d-yk.png' }
+    ];
+
+    const inputC = document.getElementById('inputC');
+    const inputM = document.getElementById('inputM');
+    const inputY = document.getElementById('inputY');
+    const inputK = document.getElementById('inputK');
+    const sumBadge = document.getElementById('sumBadge');
+    const metaBadge = document.getElementById('metaBadge');
+    const parseStatus = document.getElementById('parseStatus');
+    const rawResultInput = document.getElementById('rawResultInput');
+    const warnStatus = document.getElementById('warnStatus');
+    const toastEl = document.getElementById('toast');
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('opacity-0');
+      toastEl.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('opacity-100');
+        toastEl.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function clampPercent(val) {
+      const n = parseFloat(String(val).replace(',', '.'));
+      if (Number.isNaN(n)) return 0;
+      return Math.max(0, Math.min(100, n));
+    }
+
+    function cmykToColor(cVal, mVal, yVal, kVal) {
+      const C = cVal / 100;
+      const M = mVal / 100;
+      const Y = yVal / 100;
+      const K = kVal / 100;
+      const r = Math.round(255 * (1 - C) * (1 - K));
+      const g = Math.round(255 * (1 - M) * (1 - K));
+      const b = Math.round(255 * (1 - Y) * (1 - K));
+      const toHex = (n) => n.toString(16).padStart(2, '0').toUpperCase();
+      return { r, g, b, rgb: `RGB(${r}, ${g}, ${b})`, hex: `#${toHex(r)}${toHex(g)}${toHex(b)}` };
+    }
+
+    function computeColorMap() {
+      const map = {};
+      for (const p of PROJECTIONS) {
+        map[p.id] = cmykToColor(
+          p.axes.c ? state.C : 0,
+          p.axes.m ? state.M : 0,
+          p.axes.y ? state.Y : 0,
+          p.axes.k ? state.K : 0
+        );
+      }
+      return map;
+    }
+
+    function normalizeTo100() {
+      const keys = ['C', 'M', 'Y', 'K'];
+      const sum = keys.reduce((acc, k) => acc + (state[k] || 0), 0);
+      if (sum <= 0) {
+        state.C = state.M = state.Y = state.K = 25;
+        return;
+      }
+      const exact = keys.map((k) => ({ k, v: (state[k] / sum) * 100 }));
+      const floored = exact.map((item) => ({ k: item.k, v: Math.floor(item.v), rem: item.v % 1 }));
+      const diff = 100 - floored.reduce((acc, item) => acc + item.v, 0);
+      floored.sort((a, b) => b.rem - a.rem);
+      for (let i = 0; i < diff; i++) floored[i % 4].v += 1;
+      for (const item of floored) state[item.k] = item.v;
+    }
+
+    // ---------------------------------------------------------
+    // 2. WhatsApp-aware 4-Language Parser (RU / EN / FR / HE)
+    // ---------------------------------------------------------
+    function normalizeText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/[\u0591-\u05C7]/g, '')
+        .replace(/['’`´״׳"]/g, '')
+        .trim();
+    }
+
+    function parseAllLanguagesOutput(rawText) {
+      const blocks = String(rawText || '')
+        .split(/\r?\n/)
+        .map((line) => line.replace(/^\[\d{1,2}\.\d{1,2},\s*\d{1,2}:\d{2}\]\s*[^:]+:\s*/, '').trim())
+        .filter(Boolean);
+
+      const scores = { C: null, M: null, Y: null, K: null };
+      const rawCounts = { C: null, M: null, Y: null, K: null };
+      let answeredTotal = null;
+      const langs = new Set();
+
+      if (/[а-яё]/i.test(rawText)) langs.add('RU');
+      if (/[א-ת]/.test(rawText)) langs.add('HE');
+      if (/[àâçéèêëîïôùûüÿœ]/i.test(rawText) || /\b(col[ée]rique|sanguin|flegmatique|m[ée]lancolique|temp[ée]rament)\b/i.test(rawText)) langs.add('FR');
+      if (/\b(choleric|sanguine|phlegmatic|melancholic|temperament)\b/i.test(rawText)) langs.add('EN');
+
+      const patterns = [
+        { axis: 'Y', rx: /(холерик|choleric|col[ée]rique|כולריק|yellow)/i },
+        { axis: 'M', rx: /(сангвиник|sanguin(?:e)?|סנגווינ(?:יק|י)?|magenta)/i },
+        { axis: 'C', rx: /(флегматик|phlegmatic|flegmatique|פלגמט(?:יק|י)?|cyan)/i },
+        { axis: 'K', rx: /(меланхолик|melancholic|m[ée]lancolique|מלנכול(?:יק|י)?|black)/i }
+      ];
+
+      for (const line of blocks) {
+        const cleanLine = normalizeText(line);
+        const totalMatch = line.match(/(\d+\s*\/\s*\d+)/);
+        if (!answeredTotal && /(всего|answered|total|repondu|סהכ|נענו)/i.test(cleanLine) && totalMatch) {
+          answeredTotal = totalMatch[1].replace(/\s+/g, '');
+        }
+
+        const hit = patterns.find((p) => p.rx.test(cleanLine) || p.rx.test(line));
+        if (!hit) continue;
+
+        const countMatch = line.match(/\((\d+\s*\/\s*\d+)\)/);
+        if (countMatch) rawCounts[hit.axis] = countMatch[1].replace(/\s+/g, '');
+
+        const withoutFractions = line.replace(/\b\d+\s*\/\s*\d+\b/g, ' ');
+        const pctMatch = withoutFractions.match(/(\d+(?:[.,]\d+)?)\s*%/);
+        if (pctMatch) {
+          scores[hit.axis] = Number(pctMatch[1].replace(',', '.'));
+        } else {
+          const fallback = withoutFractions.match(/[:=\-–—]\s*(\d+(?:[.,]\d+)?)/);
+          if (fallback) scores[hit.axis] = Number(fallback[1].replace(',', '.'));
+        }
+      }
+
+      const missing = Object.keys(scores).filter((k) => scores[k] === null);
+      return {
+        scores,
+        rawCounts,
+        missing,
+        answeredTotal,
+        langs: Array.from(langs)
+      };
+    }
+
+    // ---------------------------------------------------------
+    // 3. Copy & Share Helpers (always reading live `state`)
+    // ---------------------------------------------------------
+    function buildResultText() {
+      const t = I18N[state.lang];
+      return [
+        `${t.yLabel}: ${state.Y}%`,
+        `${t.mLabel}: ${state.M}%`,
+        `${t.cLabel}: ${state.C}%`,
+        `${t.kLabel}: ${state.K}%`,
+        state.answeredTotal ? t.answeredPrefix(state.answeredTotal) : ''
+      ].filter(Boolean).join('\n');
+    }
+
+    function buildShareUrl() {
+      const url = new URL(window.location.href);
+      url.searchParams.set('c', String(state.C));
+      url.searchParams.set('m', String(state.M));
+      url.searchParams.set('y', String(state.Y));
+      url.searchParams.set('k', String(state.K));
+      url.searchParams.set('lang', state.lang);
+      return url.toString();
+    }
+
+    async function copyText(text, onSuccess) {
+      const failMsg = I18N[state.lang].copyFail;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        warnStatus.textContent = onSuccess;
+        showToast(onSuccess);
+      } catch {
+        warnStatus.textContent = failMsg;
+        showToast(failMsg);
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 4. Export Helpers (SVG & PNG)
+    // ---------------------------------------------------------
+    function wrapText(ctx, text, maxWidth) {
+      const words = text.split(' ');
+      const lines = [];
+      let line = '';
+      for (let i = 0; i < words.length; i++) {
+        const testLine = line ? `${line} ${words[i]}` : words[i];
+        if (ctx.measureText(testLine).width > maxWidth && line) {
+          lines.push(line);
+          line = words[i];
+        } else {
+          line = testLine;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function downloadCardPng(projection, colorObj) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 900;
+      canvas.height = 1200;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = colorObj.hex;
+      ctx.fillRect(0, 0, 900, 800);
+
+      ctx.fillStyle = '#F7F6F2';
+      ctx.fillRect(0, 800, 900, 400);
+      ctx.fillStyle = 'rgba(0,0,0,0.06)';
+      ctx.fillRect(0, 800, 900, 2);
+
+      ctx.fillStyle = '#6B6A64';
+      ctx.font = '600 24px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(projection.shortTitle.toUpperCase(), 450, 875);
+
+      const caption = I18N[state.lang].texts[projection.id] || '';
+      ctx.fillStyle = '#1F1F1D';
+      ctx.font = '500 32px Inter, system-ui, sans-serif';
+      const lines = wrapText(ctx, caption, 760);
+      const lineHeight = 44;
+      const startY = 985 - ((lines.length - 1) * lineHeight) / 2;
+      lines.forEach((line, idx) => ctx.fillText(line, 450, startY + idx * lineHeight));
+
+      ctx.fillStyle = '#55544E';
+      ctx.font = '600 24px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillText(`${colorObj.hex}  ·  ${colorObj.rgb}`, 450, 1118);
+
+      const link = document.createElement('a');
+      link.download = projection.file;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast(`${projection.shortTitle} PNG`);
+    }
+
+    function downloadDiagramSvg() {
+      const svg = document.getElementById('integralSvg');
+      if (!svg) return;
+      const source = new XMLSerializer().serializeToString(svg);
+      const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.download = 'temperament-diagram.svg';
+      link.href = url;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(I18N[state.lang].downloadSvg);
+    }
+
+    function downloadDiagramPng() {
+      const svg = document.getElementById('integralSvg');
+      if (!svg) return;
+      const source = new XMLSerializer().serializeToString(svg);
+      const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1560;
+        canvas.height = 1560;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const link = document.createElement('a');
+        link.download = 'temperament-diagram.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        URL.revokeObjectURL(url);
+        showToast(I18N[state.lang].downloadPng);
+      };
+      img.src = url;
+    }
+
+    // ---------------------------------------------------------
+    // 5. Render Functions
+    // ---------------------------------------------------------
+    function polarToCartesian(cx, cy, r, angleDeg) {
+      const rad = (angleDeg * Math.PI) / 180;
+      return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+    }
+
+    function ringArcPath(cx, cy, rInner, rOuter, startDeg, endDeg) {
+      const oStart = polarToCartesian(cx, cy, rOuter, startDeg);
+      const oEnd = polarToCartesian(cx, cy, rOuter, endDeg);
+      const iEnd = polarToCartesian(cx, cy, rInner, endDeg);
+      const iStart = polarToCartesian(cx, cy, rInner, startDeg);
+      const largeArc = endDeg - startDeg > 180 ? 1 : 0;
+      return [
+        `M ${oStart.x.toFixed(2)} ${oStart.y.toFixed(2)}`,
+        `A ${rOuter} ${rOuter} 0 ${largeArc} 1 ${oEnd.x.toFixed(2)} ${oEnd.y.toFixed(2)}`,
+        `L ${iEnd.x.toFixed(2)} ${iEnd.y.toFixed(2)}`,
+        `A ${rInner} ${rInner} 0 ${largeArc} 0 ${iStart.x.toFixed(2)} ${iStart.y.toFixed(2)}`,
+        'Z'
+      ].join(' ');
+    }
+
+    function renderDiagram(colorMap) {
+      const wrap = document.getElementById('diagramWrap');
+      const legend = document.getElementById('diagramLegend');
+      wrap.innerHTML = '';
+      legend.innerHTML = '';
+
+      const size = 780;
+      const cx = size / 2;
+      const cy = size / 2;
+      const svgNS = 'http://www.w3.org/2000/svg';
+
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('id', 'integralSvg');
+      svg.setAttribute('xmlns', svgNS);
+      svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
+      svg.setAttribute('class', 'w-full h-auto block');
+
+      const bg = document.createElementNS(svgNS, 'rect');
+      bg.setAttribute('width', size);
+      bg.setAttribute('height', size);
+      bg.setAttribute('fill', '#ffffff');
+      svg.appendChild(bg);
+
+      const addPath = (d, fill, title) => {
+        const path = document.createElementNS(svgNS, 'path');
+        path.setAttribute('d', d);
+        path.setAttribute('fill', fill);
+        if (title) {
+          const t = document.createElementNS(svgNS, 'title');
+          t.textContent = title;
+          path.appendChild(t);
+        }
+        svg.appendChild(path);
+      };
+
+      const centerR = 62;
+      const gap = 8;
+      const thick = 22;
+      const ringR = (idx) => {
+        const rInner = centerR + gap + (idx - 1) * (thick + gap);
+        return { rInner, rOuter: rInner + thick };
+      };
+
+      const center = document.createElementNS(svgNS, 'circle');
+      center.setAttribute('cx', cx);
+      center.setAttribute('cy', cy);
+      center.setAttribute('r', centerR);
+      center.setAttribute('fill', colorMap['4d-cmyk'].hex);
+      svg.appendChild(center);
+
+      // 4 open 3D rings (each 270 deg, leaving 1 empty quadrant)
+      const r1 = ringR(1);
+      addPath(ringArcPath(cx, cy, r1.rInner, r1.rOuter, -90, 180), colorMap['3d-cmy'].hex, `3D C×M×Y: ${colorMap['3d-cmy'].hex}`);
+      const r2 = ringR(2);
+      addPath(ringArcPath(cx, cy, r2.rInner, r2.rOuter, 0, 270), colorMap['3d-myk'].hex, `3D M×Y×K: ${colorMap['3d-myk'].hex}`);
+      const r3 = ringR(3);
+      addPath(ringArcPath(cx, cy, r3.rInner, r3.rOuter, 90, 360), colorMap['3d-cyk'].hex, `3D C×Y×K: ${colorMap['3d-cyk'].hex}`);
+      const r4 = ringR(4);
+      addPath(ringArcPath(cx, cy, r4.rInner, r4.rOuter, 180, 450), colorMap['3d-cmk'].hex, `3D C×M×K: ${colorMap['3d-cmk'].hex}`);
+
+      // 4 non-overlapping 2D rings (6 pairs)
+      const aGap = 1.6;
+      const r5 = ringR(5);
+      addPath(ringArcPath(cx, cy, r5.rInner, r5.rOuter, -90 + aGap, 90 - aGap), colorMap['2d-cm'].hex, `2D C×M: ${colorMap['2d-cm'].hex}`);
+      addPath(ringArcPath(cx, cy, r5.rInner, r5.rOuter, 90 + aGap, 270 - aGap), colorMap['2d-yk'].hex, `2D Y×K: ${colorMap['2d-yk'].hex}`);
+
+      const r6 = ringR(6);
+      addPath(ringArcPath(cx, cy, r6.rInner, r6.rOuter, 0 + aGap, 180 - aGap), colorMap['2d-my'].hex, `2D M×Y: ${colorMap['2d-my'].hex}`);
+      addPath(ringArcPath(cx, cy, r6.rInner, r6.rOuter, 180 + aGap, 360 - aGap), colorMap['2d-ck'].hex, `2D C×K: ${colorMap['2d-ck'].hex}`);
+
+      const r7 = ringR(7);
+      addPath(ringArcPath(cx, cy, r7.rInner, r7.rOuter, -90 + aGap, 0 - aGap), colorMap['2d-cy'].hex, `2D C×Y: ${colorMap['2d-cy'].hex}`);
+      addPath(ringArcPath(cx, cy, r7.rInner, r7.rOuter, 90 + aGap, 180 - aGap), colorMap['2d-cy'].hex, `2D C×Y: ${colorMap['2d-cy'].hex}`);
+
+      const r8 = ringR(8);
+      addPath(ringArcPath(cx, cy, r8.rInner, r8.rOuter, 0 + aGap, 90 - aGap), colorMap['2d-mk'].hex, `2D M×K: ${colorMap['2d-mk'].hex}`);
+      addPath(ringArcPath(cx, cy, r8.rInner, r8.rOuter, 180 + aGap, 270 - aGap), colorMap['2d-mk'].hex, `2D M×K: ${colorMap['2d-mk'].hex}`);
+
+      const maxR = r8.rOuter + 14;
+      const drawLine = (x1, y1, x2, y2) => {
+        const line = document.createElementNS(svgNS, 'line');
+        line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+        line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+        line.setAttribute('stroke', '#cbc8be');
+        line.setAttribute('stroke-width', '1');
+        line.setAttribute('stroke-dasharray', '4 4');
+        svg.appendChild(line);
+      };
+      drawLine(cx - maxR, cy, cx + maxR, cy);
+      drawLine(cx, cy - maxR, cx, cy + maxR);
+
+      const q = I18N[state.lang].qLabels;
+      const labelR = r8.rOuter + 36;
+      [
+        { text: q.c, angle: -45, anchor: 'start' },
+        { text: q.m, angle: 45, anchor: 'start' },
+        { text: q.y, angle: 135, anchor: 'end' },
+        { text: q.k, angle: 225, anchor: 'end' }
+      ].forEach((lbl) => {
+        const pos = polarToCartesian(cx, cy, labelR, lbl.angle);
+        const t = document.createElementNS(svgNS, 'text');
+        t.setAttribute('x', pos.x.toFixed(1));
+        t.setAttribute('y', pos.y.toFixed(1));
+        t.setAttribute('text-anchor', lbl.anchor);
+        t.setAttribute('dominant-baseline', 'middle');
+        t.setAttribute('fill', '#1f1f1d');
+        t.setAttribute('font-size', '15');
+        t.setAttribute('font-weight', '600');
+        t.setAttribute('font-family', 'Inter, system-ui, sans-serif');
+        t.textContent = lbl.text;
+        svg.appendChild(t);
+      });
+
+      wrap.appendChild(svg);
+
+      PROJECTIONS.forEach((p) => {
+        const item = document.createElement('div');
+        item.className = 'flex items-center gap-2.5 text-xs text-neutral-700';
+        const sw = document.createElement('span');
+        sw.className = 'w-4 h-4 rounded-md border border-black/10 shrink-0';
+        sw.style.backgroundColor = colorMap[p.id].hex;
+        const txt = document.createElement('span');
+        txt.innerHTML = `<span class="font-medium text-neutral-900">${p.shortTitle}</span> · <span class="font-mono text-neutral-500">${colorMap[p.id].hex}</span>`;
+        item.appendChild(sw);
+        item.appendChild(txt);
+        legend.appendChild(item);
+      });
+    }
+
+    function renderCards(colorMap) {
+      const c4 = document.getElementById('cards4D');
+      const c3 = document.getElementById('cards3D');
+      const c2 = document.getElementById('cards2D');
+      c4.innerHTML = ''; c3.innerHTML = ''; c2.innerHTML = '';
+
+      const t = I18N[state.lang];
+      PROJECTIONS.forEach((p) => {
+        const col = colorMap[p.id];
+        const wrapper = document.createElement('div');
+        wrapper.className = 'flex flex-col gap-2.5';
+
+        const card = document.createElement('article');
+        card.className = 'card-aspect w-full rounded-2xl overflow-hidden shadow-sm border border-neutral-200/80 flex flex-col bg-[#F7F6F2]';
+
+        const colorArea = document.createElement('div');
+        colorArea.className = 'flex-[2] w-full color-transition';
+        colorArea.style.backgroundColor = col.hex;
+
+        const infoArea = document.createElement('div');
+        infoArea.className = 'flex-[1] w-full bg-[#F7F6F2] border-t border-black/5 px-4 py-3 flex flex-col items-center justify-between text-center';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-neutral-500';
+        titleEl.textContent = p.shortTitle;
+
+        const descEl = document.createElement('p');
+        descEl.className = 'text-xs sm:text-[13px] leading-snug text-neutral-900 font-medium my-1';
+        descEl.textContent = t.texts[p.id] || '';
+
+        const codeEl = document.createElement('div');
+        codeEl.className = 'text-[11px] font-mono font-semibold text-neutral-600';
+        codeEl.textContent = `${col.hex} · ${col.rgb}`;
+
+        infoArea.appendChild(titleEl);
+        infoArea.appendChild(descEl);
+        infoArea.appendChild(codeEl);
+
+        card.appendChild(colorArea);
+        card.appendChild(infoArea);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full py-2.5 px-3 text-xs sm:text-sm font-medium rounded-xl bg-white border border-neutral-200 text-neutral-800 hover:bg-neutral-50 active:scale-[0.99] transition';
+        btn.textContent = t.cardPngBtn;
+        btn.addEventListener('click', () => downloadCardPng(p, col));
+
+        wrapper.appendChild(card);
+        wrapper.appendChild(btn);
+
+        if (p.group === '4D') c4.appendChild(wrapper);
+        else if (p.group === '3D') c3.appendChild(wrapper);
+        else c2.appendChild(wrapper);
+      });
+    }
+
+    function updateUrlFromState() {
+      const url = new URL(window.location.href);
+      url.searchParams.set('c', String(state.C));
+      url.searchParams.set('m', String(state.M));
+      url.searchParams.set('y', String(state.Y));
+      url.searchParams.set('k', String(state.K));
+      url.searchParams.set('lang', state.lang);
+      window.history.replaceState({}, '', url.toString());
+    }
+
+    // ---------------------------------------------------------
+    // 6. Centralized renderAll() (updates the ENTIRE UI)
+    // ---------------------------------------------------------
+    function renderAll() {
+      const t = I18N[state.lang] || I18N.ru;
+      const isRtl = state.lang === 'he';
+
+      // Locale & RTL
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
+      document.getElementById('warningBanner').dir = isRtl ? 'rtl' : 'ltr';
+
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        const active = btn.dataset.lang === state.lang;
+        btn.className = active
+          ? 'lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-neutral-900 text-white'
+          : 'lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-neutral-700 hover:bg-neutral-100';
+      });
+
+      document.getElementById('uiTitle').textContent = t.title;
+      document.getElementById('uiSubtitle').textContent = t.subtitle;
+      document.getElementById('warnTitle').textContent = t.warnTitle;
+      document.getElementById('warnBody').textContent = t.warnBody;
+      document.getElementById('copyTextBtn').textContent = t.copyText;
+      document.getElementById('copyLinkBtn').textContent = t.copyLink;
+      document.getElementById('normalizeBtn').textContent = t.normalize;
+      document.getElementById('parserLabel').textContent = t.parserLabel;
+      rawResultInput.placeholder = t.parserPlaceholder;
+      document.getElementById('parseBtn').textContent = t.parseBtn;
+      document.getElementById('diagramTitle').textContent = t.diagramTitle;
+      document.getElementById('diagramSubtitle').textContent = t.diagramSubtitle;
+      document.getElementById('downloadSvgBtn').textContent = t.downloadSvg;
+      document.getElementById('downloadDiagramPngBtn').textContent = t.downloadPng;
+      document.getElementById('bannerSvgBtn').textContent = t.downloadSvg;
+      document.getElementById('bannerPngBtn').textContent = t.downloadPng;
+      document.getElementById('cardsTitle').textContent = t.cardsTitle;
+      document.getElementById('cardsSubtitle').textContent = t.cardsSubtitle;
+      document.getElementById('group4DTitle').textContent = t.group4D;
+      document.getElementById('group3DTitle').textContent = t.group3D;
+      document.getElementById('group2DTitle').textContent = t.group2D;
+      document.getElementById('labelC').textContent = t.cLabel;
+      document.getElementById('labelM').textContent = t.mLabel;
+      document.getElementById('labelY').textContent = t.yLabel;
+      document.getElementById('labelK').textContent = t.kLabel;
+
+      // Sync inputs from state
+      inputC.value = String(state.C);
+      inputM.value = String(state.M);
+      inputY.value = String(state.Y);
+      inputK.value = String(state.K);
+
+      // Sum & answered total badges
+      const sum = Math.round((state.C + state.M + state.Y + state.K) * 100) / 100;
+      if (Math.abs(sum - 100) < 0.01) {
+        sumBadge.className = 'inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+        sumBadge.textContent = t.sumOk(sum);
+      } else {
+        sumBadge.className = 'inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200';
+        sumBadge.textContent = t.sumWarn(sum);
+      }
+
+      if (state.answeredTotal) {
+        metaBadge.textContent = t.answeredPrefix(state.answeredTotal);
+        metaBadge.classList.remove('hidden');
+      } else {
+        metaBadge.classList.add('hidden');
+      }
+
+      // Full redraw of SVG diagram & 11 cards
+      const colorMap = computeColorMap();
+      renderDiagram(colorMap);
+      renderCards(colorMap);
+
+      // Keep URL synced to live state
+      updateUrlFromState();
+    }
+
+    // ---------------------------------------------------------
+    // 7. One-time URL Initialization & Event Wiring
+    // ---------------------------------------------------------
+    function initStateFromUrlOnce() {
+      const params = new URLSearchParams(window.location.search);
+      const langParam = (params.get('lang') || '').toLowerCase().slice(0, 2);
+      if (I18N[langParam]) state.lang = langParam;
+
+      for (const axis of ['c', 'm', 'y', 'k']) {
+        const raw = params.get(axis);
+        if (raw !== null && raw !== '') {
+          const val = parseFloat(String(raw).replace(',', '.'));
+          if (Number.isFinite(val)) state[axis.toUpperCase()] = clampPercent(val);
+        }
+      }
+    }
+
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.lang = I18N[btn.dataset.lang] ? btn.dataset.lang : 'ru';
+        renderAll();
+      });
+    });
+
+    const inputMap = [
+      { el: inputC, key: 'C' },
+      { el: inputM, key: 'M' },
+      { el: inputY, key: 'Y' },
+      { el: inputK, key: 'K' }
+    ];
+    for (const { el, key } of inputMap) {
+      el.addEventListener('input', () => {
+        state[key] = clampPercent(el.value);
+        renderAll();
+      });
+    }
+
+    document.getElementById('parseBtn').addEventListener('click', () => {
+      const res = parseAllLanguagesOutput(rawResultInput.value);
+      const t = I18N[state.lang];
+      if (res.missing.length > 0) {
+        const msg = t.missingAxes(res.missing);
+        parseStatus.textContent = msg;
+        showToast(msg);
+        return;
+      }
+
+      // Overwrite single source of truth
+      state.C = clampPercent(res.scores.C);
+      state.M = clampPercent(res.scores.M);
+      state.Y = clampPercent(res.scores.Y);
+      state.K = clampPercent(res.scores.K);
+      state.rawCounts = { ...res.rawCounts };
+      state.answeredTotal = res.answeredTotal;
+
+      // Full re-render of every block on the page
+      renderAll();
+
+      parseStatus.textContent = t.parsedOk(
+        { C: state.C, M: state.M, Y: state.Y, K: state.K },
+        res.langs,
+        res.answeredTotal
+      );
+      showToast(t.parseBtn);
+    });
+
+    document.getElementById('normalizeBtn').addEventListener('click', () => {
+      normalizeTo100();
+      renderAll();
+      showToast(I18N[state.lang].normalize);
+    });
+
+    document.getElementById('copyTextBtn').addEventListener('click', () => {
+      copyText(buildResultText(), I18N[state.lang].copiedText);
+    });
+
+    document.getElementById('copyLinkBtn').addEventListener('click', () => {
+      copyText(buildShareUrl(), I18N[state.lang].copiedLink);
+    });
+
+    document.getElementById('downloadSvgBtn').addEventListener('click', downloadDiagramSvg);
+    document.getElementById('bannerSvgBtn').addEventListener('click', downloadDiagramSvg);
+    document.getElementById('downloadDiagramPngBtn').addEventListener('click', downloadDiagramPng);
+    document.getElementById('bannerPngBtn').addEventListener('click', downloadDiagramPng);
+
+    // Boot once
+    initStateFromUrlOnce();
+    renderAll();
+  </script>
+</body>
+</html>
